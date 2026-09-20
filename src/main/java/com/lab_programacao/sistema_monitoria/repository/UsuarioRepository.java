@@ -1,0 +1,10 @@
+package com.lab_programacao.sistema_monitoria.repository;
+
+import com.lab_programacao.sistema_monitoria.entity.Usuario;
+import com.lab_programacao.sistema_monitoria.enums.StatusParticipacao;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.*;
+
+public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
+    boolean existsByEmail(String email);
+}
