@@ -25,7 +25,7 @@ public class AcessoTurmaService {
         Participacao participacao = exigirParticipante(turma, executorId);
         if (!turma.getProfessorResponsavel().getId().equals(executorId)
                 || participacao.getPapel() != PapelTurma.PROFESSOR) {
-            throw new RegraNegocioException("Ação permitida apenas ao professor responsável");
+            throw new AcessoNegadoException("Ação permitida apenas ao professor responsável");
         }
         return turma;
     }
@@ -35,14 +35,14 @@ public class AcessoTurmaService {
         exigirParticipante(turma, executorId);
         if (turma.getStatus() == StatusTurma.EM_PREPARACAO
                 && !turma.getProfessorResponsavel().getId().equals(executorId)) {
-            throw new RegraNegocioException("Turma em preparação é acessível apenas ao responsável");
+            throw new AcessoNegadoException("Turma em preparação é acessível apenas ao responsável");
         }
         return turma;
     }
     @Transactional(readOnly = true)
     public Participacao exigirParticipante(Turma turma, Long executorId) {
         return participacoes.findByUsuarioIdAndTurmaIdAndStatus(Validacao.id(executorId), turma.getId(), StatusParticipacao.ATIVA)
-                .orElseThrow(() -> new RegraNegocioException("Usuário não é participante ativo desta turma"));
+                .orElseThrow(() -> new AcessoNegadoException("Usuário não é participante ativo desta turma"));
     }
     private Turma obter(Long id) {
         return turmas.findById(Validacao.id(id)).orElseThrow(() -> new RecursoNaoEncontradoException("Turma não encontrada"));

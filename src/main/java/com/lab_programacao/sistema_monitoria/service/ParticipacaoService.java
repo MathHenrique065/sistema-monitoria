@@ -32,7 +32,7 @@ public class ParticipacaoService {
     private Participacao vincular(Long turmaId, Long usuarioId, Long executorId, PapelTurma papel) {
         Turma turma = acesso.exigirResponsavel(turmaId, executorId);
         Usuario usuario = usuarios.buscarPorId(usuarioId);
-        if (repository.existsByUsuarioIdAndTurmaId(usuarioId, turmaId)) throw new RegraNegocioException("Usuário já vinculado à turma");
+        if (repository.existsByUsuarioIdAndTurmaId(usuarioId, turmaId)) throw new ConflitoException("Usuário já vinculado à turma");
         return repository.save(new Participacao(papel, StatusParticipacao.ATIVA, usuario, turma));
     }
     @Transactional(readOnly = true)

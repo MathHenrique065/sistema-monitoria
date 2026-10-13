@@ -25,7 +25,6 @@ public class TurmaService {
         this.acesso = acesso;
     }
 
-    // Nesta etapa, quem cria é também o professor responsável escolhido nos testes.
     @Transactional
     public Turma criar(String titulo, String periodoLetivo, String fusoHorario, Long disciplinaId, Long responsavelId) {
         titulo = Validacao.texto(titulo, "Título");
@@ -34,7 +33,7 @@ public class TurmaService {
         try { ZoneId.of(fusoHorario); }
         catch (DateTimeException e) { throw new RegraNegocioException("Fuso horário inválido"); }
         Disciplina disciplina = disciplinas.buscarPorId(disciplinaId);
-        Usuario professor = usuarios.buscarPorId(responsavelId);
+        Usuario professor = usuarios.exigirProfessorHabilitado(responsavelId);
         Turma turma = repository.save(new Turma(titulo, periodoLetivo, fusoHorario, StatusTurma.EM_PREPARACAO, disciplina, professor));
         participacoes.save(new Participacao(PapelTurma.PROFESSOR, StatusParticipacao.ATIVA, professor, turma));
         return turma;
@@ -53,6 +52,8 @@ public class TurmaService {
     @Transactional
     public Turma ativar(Long id, Long executorId) {
         Turma turma = acesso.exigirResponsavel(id, executorId);
+        if (turma.getStatus() != StatusTurma.EM_PREPARACAO)
+            throw new ConflitoException("A turma já está ativa");
         turma.ativar();
         return repository.save(turma);
     }

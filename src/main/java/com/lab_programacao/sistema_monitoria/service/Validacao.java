@@ -10,6 +10,19 @@ final class Validacao {
         }
         return valor.strip();
     }
+    static String link(String valor) {
+        String link = texto(valor, "Link");
+        try {
+            java.net.URI uri = java.net.URI.create(link);
+            if (!("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))
+                    || uri.getHost() == null || uri.getUserInfo() != null) {
+                throw new IllegalArgumentException();
+            }
+        } catch (IllegalArgumentException e) {
+            throw new RegraNegocioException("Link deve ser uma URL HTTP ou HTTPS válida, sem credenciais");
+        }
+        return link;
+    }
     static Long id(Long valor) {
         if (valor == null || valor <= 0) throw new RegraNegocioException("Identificador deve ser positivo");
         return valor;

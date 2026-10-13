@@ -26,13 +26,13 @@ public class EncontroService {
         if (turma.getStatus() != StatusTurma.ATIVA) throw new RegraNegocioException("Turma deve estar ativa");
         Participacao autor = acesso.exigirParticipante(turma, executorId);
         if (autor.getPapel() != PapelTurma.PROFESSOR && autor.getPapel() != PapelTurma.MONITOR)
-            throw new RegraNegocioException("Apenas professor ou monitor da turma pode agendar");
+            throw new AcessoNegadoException("Apenas professor ou monitor da turma pode agendar");
         titulo = Validacao.texto(titulo, "Título");
         if (inicio == null || fim == null || !inicio.isBefore(fim)) throw new RegraNegocioException("Início deve ser anterior ao fim");
         if (modalidade == null) throw new RegraNegocioException("Modalidade é obrigatória");
         if (descricao != null && descricao.length() > 4000) throw new RegraNegocioException("Descrição deve ter até 4000 caracteres");
         if (modalidade == ModalidadeEncontro.PRESENCIAL) { local = Validacao.texto(local, "Local"); link = null; }
-        else { link = Validacao.texto(link, "Link"); local = null; }
+        else { link = Validacao.link(link); local = null; }
         return repository.save(new Encontro(titulo, descricao, inicio, fim, modalidade, local, link,
                 StatusEncontro.AGENDADO, turma, autor.getUsuario()));
     }

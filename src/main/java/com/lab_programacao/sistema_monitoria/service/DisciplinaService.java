@@ -21,7 +21,7 @@ public class DisciplinaService {
     public Disciplina cadastrar(String nome, String codigo) {
         nome = Validacao.texto(nome, "Nome");
         codigo = Validacao.texto(codigo, "Código").toUpperCase(Locale.ROOT);
-        if (repository.existsByCodigo(codigo)) throw new RegraNegocioException("Código já cadastrado");
+        if (repository.existsByCodigo(codigo)) throw new ConflitoException("Código já cadastrado");
         return repository.save(new Disciplina(nome, codigo));
     }
     @Transactional(readOnly = true)
