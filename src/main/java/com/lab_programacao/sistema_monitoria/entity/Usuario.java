@@ -17,6 +17,23 @@ public class Usuario {
     @Column(nullable = false, unique = true)
     private String email;
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(length = 100)
+    private String senhaHash;
+
+    @Column(nullable = false)
+    private boolean professorHabilitado;
+
+    @Column(nullable = false)
+    private boolean administrador;
+
+    public String getSenhaHash() { return senhaHash; }
+    public boolean isProfessorHabilitado() { return professorHabilitado; }
+    public boolean isAdministrador() { return administrador; }
+    public void definirSenhaHash(String hash) { this.senhaHash = hash; }
+    public void habilitarProfessor() { this.professorHabilitado = true; }
+    public void habilitarAdministrador() { this.administrador = true; }
+
     protected Usuario() {}
 
     public Usuario(String nome, String email) {

@@ -30,6 +30,8 @@ class TurmaTransacaoTest {
     Disciplina disciplina;
     @BeforeEach void setup() {
         professor = usuarios.saveAndFlush(new Usuario("Professor", UUID.randomUUID()+"@ufma.br"));
+        professor.habilitarProfessor();
+        professor = usuarios.saveAndFlush(professor);
         disciplina = disciplinas.saveAndFlush(new Disciplina("Algoritmos", UUID.randomUUID().toString()));
     }
     @Test void gravaTurmaEParticipacaoJuntas() {

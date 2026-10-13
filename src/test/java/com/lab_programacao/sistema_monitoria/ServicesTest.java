@@ -39,11 +39,12 @@ class ServicesTest {
         ur = mock(UsuarioRepository.class); dr = mock(DisciplinaRepository.class);
         tr = mock(TurmaRepository.class); pr = mock(ParticipacaoRepository.class); er = mock(EncontroRepository.class);
         factory = jakarta.validation.Validation.buildDefaultValidatorFactory();
-        usuarios = new UsuarioService(ur, factory.getValidator()); disciplinas = new DisciplinaService(dr);
+        usuarios = new UsuarioService(ur, factory.getValidator(), new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder(4)); disciplinas = new DisciplinaService(dr);
         var acesso = new AcessoTurmaService(tr, pr);
         turmas = new TurmaService(tr, pr, usuarios, disciplinas, acesso);
         participacoes = new ParticipacaoService(pr, usuarios, acesso); encontros = new EncontroService(er, acesso);
         professor = id(new Usuario("Professor", "prof@ufma.br"), 1);
+        professor.habilitarProfessor();
         pessoa = id(new Usuario("Pessoa", "pessoa@ufma.br"), 2);
         disciplina = id(new Disciplina("Programação", "PROG"), 1);
         turma = id(new Turma("Turma A", "2026.2", "America/Fortaleza", StatusTurma.EM_PREPARACAO, disciplina, professor), 10);
@@ -68,17 +69,17 @@ class ServicesTest {
         return encontros.agendar(10L, autor, "Revisão", "Exercícios", inicio, fim, modalidade, local, link);
     }
     @Test void cadastrarNormalizaEmail() {
-        var u = usuarios.cadastrar(" Maria ", " MARIA@UFMA.BR ");
+        var u = usuarios.cadastrar(" Maria ", " MARIA@UFMA.BR ", "Senha-teste-123!");
         assertThat(u.getNome()).isEqualTo("Maria"); assertThat(u.getEmail()).isEqualTo("maria@ufma.br");
     }
     @Test void emailDuplicado() {
         when(ur.existsByEmail("maria@ufma.br")).thenReturn(true);
-        assertThatThrownBy(() -> usuarios.cadastrar("Maria", " MARIA@UFMA.BR ")).isInstanceOf(RegraNegocioException.class);
+        assertThatThrownBy(() -> usuarios.cadastrar("Maria", " MARIA@UFMA.BR ", "Senha-teste-123!")).isInstanceOf(RegraNegocioException.class);
         verify(ur, never()).save(any());
     }
     @ParameterizedTest @NullAndEmptySource @ValueSource(strings = {" ", "invalido", "a@@ufma.br"})
-    void emailInvalido(String email) { assertThatThrownBy(() -> usuarios.cadastrar("Maria", email)).isInstanceOf(RegraNegocioException.class); }
-    @Test void nomeObrigatorio() { assertThatThrownBy(() -> usuarios.cadastrar(" ", "m@ufma.br")).isInstanceOf(RegraNegocioException.class); }
+    void emailInvalido(String email) { assertThatThrownBy(() -> usuarios.cadastrar("Maria", email, "Senha-teste-123!")).isInstanceOf(RegraNegocioException.class); }
+    @Test void nomeObrigatorio() { assertThatThrownBy(() -> usuarios.cadastrar(" ", "m@ufma.br", "Senha-teste-123!")).isInstanceOf(RegraNegocioException.class); }
     @Test void disciplinaNormalizada() { assertThat(disciplinas.cadastrar(" Algoritmos ", " alg ").getCodigo()).isEqualTo("ALG"); }
     @Test void disciplinaDuplicada() {
         when(dr.existsByCodigo("ALG")).thenReturn(true);
@@ -199,4 +200,5 @@ class ServicesTest {
         assertThatThrownBy(() -> turmas.buscarPorId(99L, 1L)).isInstanceOf(RecursoNaoEncontradoException.class);
         assertThatThrownBy(() -> encontros.buscarPorId(99L, 1L)).isInstanceOf(RecursoNaoEncontradoException.class);
     }
+
 }
