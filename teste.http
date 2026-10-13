@@ -1,0 +1,79 @@
+
+@base = http://localhost:8080
+@disciplinaId = 1
+@turmaId = 1
+@usuarioId = 2
+@encontroId = 1
+
+### 1. Obter CSRF; o cliente mantém o cookie automaticamente
+GET {{base}}/api/auth/csrf
+
+> {% client.global.set("csrf", response.body.token); %}
+
+### 2. Cadastro de conta comum (não autentica automaticamente)
+POST {{base}}/api/auth/cadastro
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrf}}
+
+{"nome":"{{nome}}","email":"{{email}}","senha":"{{senha}}"}
+
+### 3. Login. Configure as credenciais desejadas no ambiente local.
+POST {{base}}/api/auth/login
+Content-Type: application/x-www-form-urlencoded
+X-CSRF-TOKEN: {{csrf}}
+
+email={{email}}&senha={{senha}}
+
+### 4. Renovar CSRF depois do login
+GET {{base}}/api/auth/csrf
+
+> {% client.global.set("csrf", response.body.token); %}
+
+### Meu perfil
+GET {{base}}/api/auth/me
+
+### Somente administrador: habilitar a conta do professor
+PUT {{base}}/api/usuarios/{{usuarioId}}/habilitacao-professor
+X-CSRF-TOKEN: {{csrf}}
+
+### Com sessão do professor habilitado
+POST {{base}}/api/disciplinas
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrf}}
+
+{"nome":"Algoritmos","codigo":"ALG"}
+
+### Criar turma (responsável é o usuário da sessão)
+POST {{base}}/api/turmas
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrf}}
+
+{"titulo":"Turma A","periodoLetivo":"2026.2","fusoHorario":"America/Fortaleza","disciplinaId":{{disciplinaId}}}
+
+### Ativar
+PUT {{base}}/api/turmas/{{turmaId}}/ativacao
+X-CSRF-TOKEN: {{csrf}}
+
+### Vincular aluno; para monitor, trocar alunos por monitores
+POST {{base}}/api/turmas/{{turmaId}}/participacoes/alunos
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrf}}
+
+{"usuarioId":{{usuarioId}}}
+
+### Professor ou monitor da turma
+POST {{base}}/api/turmas/{{turmaId}}/encontros
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrf}}
+
+{"titulo":"Revisão","inicio":"2030-01-01T10:00:00Z","fim":"2030-01-01T11:00:00Z","modalidade":"PRESENCIAL","local":"Sala 10"}
+
+### Consultar agenda
+GET {{base}}/api/turmas/{{turmaId}}/encontros
+
+### Consultar encontro
+GET {{base}}/api/encontros/{{encontroId}}
+
+### Encerrar sessão; obter novo CSRF antes de entrar novamente
+POST {{base}}/api/auth/logout
+X-CSRF-TOKEN: {{csrf}}
