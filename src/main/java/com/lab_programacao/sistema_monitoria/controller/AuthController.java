@@ -1,22 +1,29 @@
 package com.lab_programacao.sistema_monitoria.controller;
 
-import com.lab_programacao.sistema_monitoria.dto.*;
+import com.lab_programacao.sistema_monitoria.dto.PerfilResponse;
+import com.lab_programacao.sistema_monitoria.dto.UsuarioRequest;
+import com.lab_programacao.sistema_monitoria.dto.UsuarioResponse;
 import com.lab_programacao.sistema_monitoria.security.UsuarioAutenticado;
-import com.lab_programacao.sistema_monitoria.service.*;
+import com.lab_programacao.sistema_monitoria.service.UsuarioService;
 import jakarta.validation.Valid;
 import java.net.URI;
-import java.util.List;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.web.csrf.CsrfToken;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
     private final UsuarioService usuarios;
-    public AuthController(UsuarioService usuarios) { this.usuarios = usuarios; }
+
+    public AuthController(UsuarioService usuarios) {
+        this.usuarios = usuarios;
+    }
 
     @GetMapping("/csrf")
     public CsrfResponse csrf(CsrfToken token) {
@@ -31,8 +38,8 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public UsuarioResponse me(@AuthenticationPrincipal UsuarioAutenticado usuario) {
-        return UsuarioResponse.from(usuarios.buscarPorId(usuario.getId()));
+    public PerfilResponse me(@AuthenticationPrincipal UsuarioAutenticado usuario) {
+        return PerfilResponse.from(usuarios.buscarPorId(usuario.getId()));
     }
 
     public record CsrfResponse(String headerName, String parameterName, String token) {}

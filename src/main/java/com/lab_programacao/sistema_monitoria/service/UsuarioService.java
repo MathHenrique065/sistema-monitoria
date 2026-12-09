@@ -41,10 +41,31 @@ public class UsuarioService {
         return repository.save(usuario);
     }
 
+    @Transactional
+    public Usuario cadastrarAdministradorBootstrap(String nome, String login, String senha) {
+        nome = Validacao.texto(nome, "Nome");
+        login = Validacao.texto(login, "Login").toLowerCase(Locale.ROOT);
+        if (senha == null || senha.isBlank()
+                || senha.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new RegraNegocioException("Senha do administrador é obrigatória e deve ter no máximo 72 bytes UTF-8");
+        }
+        if (repository.existsByEmail(login)) throw new ConflitoException("Login já cadastrado");
+        Usuario usuario = new Usuario(nome, login);
+        usuario.definirSenhaHash(passwordEncoder.encode(senha));
+        return repository.save(usuario);
+    }
+
     @Transactional(readOnly = true)
     public Usuario buscarPorId(Long id) {
         return repository.findById(Validacao.id(id))
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado"));
+    }
+
+    @Transactional(readOnly = true)
+    public Usuario buscarPorEmail(String email) {
+        String normalizado = Validacao.texto(email, "E-mail").toLowerCase(Locale.ROOT);
+        return repository.findByEmail(normalizado)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado com este e-mail"));
     }
 
     @PreAuthorize("hasRole('ADMIN')")

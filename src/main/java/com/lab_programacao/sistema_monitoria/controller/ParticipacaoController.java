@@ -1,39 +1,70 @@
 package com.lab_programacao.sistema_monitoria.controller;
 
-import com.lab_programacao.sistema_monitoria.dto.*;
+import com.lab_programacao.sistema_monitoria.dto.ParticipacaoEmailRequest;
+import com.lab_programacao.sistema_monitoria.dto.ParticipacaoRequest;
+import com.lab_programacao.sistema_monitoria.dto.ParticipacaoResponse;
 import com.lab_programacao.sistema_monitoria.security.UsuarioAutenticado;
-import com.lab_programacao.sistema_monitoria.service.*;
+import com.lab_programacao.sistema_monitoria.service.ParticipacaoService;
 import jakarta.validation.Valid;
-import java.net.URI;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.web.csrf.CsrfToken;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/turmas/{turmaId}/participacoes")
 public class ParticipacaoController {
     private final ParticipacaoService participacoes;
-    public ParticipacaoController(ParticipacaoService participacoes) { this.participacoes = participacoes; }
+
+    public ParticipacaoController(ParticipacaoService participacoes) {
+        this.participacoes = participacoes;
+    }
 
     @PostMapping("/alunos")
-    public ResponseEntity<ParticipacaoResponse> vincularAluno(@PathVariable Long turmaId,
-            @Valid @RequestBody ParticipacaoRequest request, @AuthenticationPrincipal UsuarioAutenticado usuario) {
+    public ResponseEntity<ParticipacaoResponse> vincularAluno(
+            @PathVariable Long turmaId,
+            @Valid @RequestBody ParticipacaoRequest request,
+            @AuthenticationPrincipal UsuarioAutenticado usuario) {
         var participacao = participacoes.vincularAluno(turmaId, request.usuarioId(), usuario.getId());
-        return ResponseEntity.status(201).body(ParticipacaoResponse.from(participacao));
+        return ResponseEntity.status(201).body(ParticipacaoResponse.from(participacao, true));
     }
 
     @PostMapping("/monitores")
-    public ResponseEntity<ParticipacaoResponse> vincularMonitor(@PathVariable Long turmaId,
-            @Valid @RequestBody ParticipacaoRequest request, @AuthenticationPrincipal UsuarioAutenticado usuario) {
+    public ResponseEntity<ParticipacaoResponse> vincularMonitor(
+            @PathVariable Long turmaId,
+            @Valid @RequestBody ParticipacaoRequest request,
+            @AuthenticationPrincipal UsuarioAutenticado usuario) {
         var participacao = participacoes.vincularMonitor(turmaId, request.usuarioId(), usuario.getId());
-        return ResponseEntity.status(201).body(ParticipacaoResponse.from(participacao));
+        return ResponseEntity.status(201).body(ParticipacaoResponse.from(participacao, true));
+    }
+
+    @PostMapping("/alunos/por-email")
+    public ResponseEntity<ParticipacaoResponse> vincularAlunoPorEmail(
+            @PathVariable Long turmaId,
+            @Valid @RequestBody ParticipacaoEmailRequest request,
+            @AuthenticationPrincipal UsuarioAutenticado usuario) {
+        var participacao = participacoes.vincularAlunoPorEmail(turmaId, request.email(), usuario.getId());
+        return ResponseEntity.status(201).body(ParticipacaoResponse.from(participacao, true));
+    }
+
+    @PostMapping("/monitores/por-email")
+    public ResponseEntity<ParticipacaoResponse> vincularMonitorPorEmail(
+            @PathVariable Long turmaId,
+            @Valid @RequestBody ParticipacaoEmailRequest request,
+            @AuthenticationPrincipal UsuarioAutenticado usuario) {
+        var participacao = participacoes.vincularMonitorPorEmail(turmaId, request.email(), usuario.getId());
+        return ResponseEntity.status(201).body(ParticipacaoResponse.from(participacao, true));
     }
 
     @GetMapping
-    public List<ParticipacaoResponse> listar(@PathVariable Long turmaId, @AuthenticationPrincipal UsuarioAutenticado usuario) {
-        return participacoes.listarPorTurma(turmaId, usuario.getId()).stream().map(ParticipacaoResponse::from).toList();
+    public List<ParticipacaoResponse> listar(
+            @PathVariable Long turmaId,
+            @AuthenticationPrincipal UsuarioAutenticado usuario) {
+        return participacoes.listarRespostasPorTurma(turmaId, usuario.getId());
     }
 }

@@ -1,13 +1,20 @@
 package com.lab_programacao.sistema_monitoria.service;
 
-import com.lab_programacao.sistema_monitoria.entity.*;
-import com.lab_programacao.sistema_monitoria.enums.*;
-import com.lab_programacao.sistema_monitoria.exception.*;
-import com.lab_programacao.sistema_monitoria.repository.*;
+import com.lab_programacao.sistema_monitoria.entity.Encontro;
+import com.lab_programacao.sistema_monitoria.entity.Participacao;
+import com.lab_programacao.sistema_monitoria.entity.Turma;
+import com.lab_programacao.sistema_monitoria.enums.ModalidadeEncontro;
+import com.lab_programacao.sistema_monitoria.enums.PapelTurma;
+import com.lab_programacao.sistema_monitoria.enums.StatusEncontro;
+import com.lab_programacao.sistema_monitoria.enums.StatusTurma;
+import com.lab_programacao.sistema_monitoria.exception.AcessoNegadoException;
+import com.lab_programacao.sistema_monitoria.exception.RecursoNaoEncontradoException;
+import com.lab_programacao.sistema_monitoria.exception.RegraNegocioException;
+import com.lab_programacao.sistema_monitoria.repository.EncontroRepository;
+import java.time.Instant;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.*;
-import java.time.*;
 
 @Service
 public class EncontroService {
@@ -33,19 +40,26 @@ public class EncontroService {
         if (descricao != null && descricao.length() > 4000) throw new RegraNegocioException("Descrição deve ter até 4000 caracteres");
         if (modalidade == ModalidadeEncontro.PRESENCIAL) { local = Validacao.texto(local, "Local"); link = null; }
         else { link = Validacao.link(link); local = null; }
-        return repository.save(new Encontro(titulo, descricao, inicio, fim, modalidade, local, link,
+        Encontro salvo = repository.save(new Encontro(titulo, descricao, inicio, fim, modalidade, local, link,
                 StatusEncontro.AGENDADO, turma, autor.getUsuario()));
+        salvo.getCriador().getNome();
+        return salvo;
     }
+
     @Transactional(readOnly = true)
     public Encontro buscarPorId(Long id, Long executorId) {
-        Encontro encontro = repository.findById(Validacao.id(id)).orElseThrow(() -> new RecursoNaoEncontradoException("Encontro não encontrado"));
+        Encontro encontro = repository.findById(Validacao.id(id))
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Encontro não encontrado"));
         acesso.exigirConsulta(encontro.getTurma().getId(), executorId);
+        encontro.getCriador().getNome();
         return encontro;
     }
+
     @Transactional(readOnly = true)
     public List<Encontro> listarPorTurma(Long turmaId, Long executorId) {
         acesso.exigirConsulta(turmaId, executorId);
-        return repository.findByTurmaIdOrderByInicioAsc(turmaId);
+        List<Encontro> lista = repository.findByTurmaIdOrderByInicioAsc(turmaId);
+        lista.forEach(e -> e.getCriador().getNome());
+        return lista;
     }
-
 }

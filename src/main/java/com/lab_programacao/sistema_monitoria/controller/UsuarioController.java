@@ -1,22 +1,23 @@
 package com.lab_programacao.sistema_monitoria.controller;
 
-import com.lab_programacao.sistema_monitoria.dto.*;
-import com.lab_programacao.sistema_monitoria.security.UsuarioAutenticado;
-import com.lab_programacao.sistema_monitoria.service.*;
-import jakarta.validation.Valid;
-import java.net.URI;
+import com.lab_programacao.sistema_monitoria.dto.UsuarioResponse;
+import com.lab_programacao.sistema_monitoria.service.UsuarioService;
 import java.util.List;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.web.csrf.CsrfToken;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/usuarios")
 public class UsuarioController {
     private final UsuarioService usuarios;
-    public UsuarioController(UsuarioService usuarios) { this.usuarios = usuarios; }
+
+    public UsuarioController(UsuarioService usuarios) {
+        this.usuarios = usuarios;
+    }
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")

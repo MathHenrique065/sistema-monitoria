@@ -224,4 +224,22 @@ class ControllersTest {
             .andExpect(status().isBadRequest()).andExpect(jsonPath("$.mensagem").value("Requisição inválida"))
             .andExpect(jsonPath("$.trace").doesNotExist());
     }
+    @Test void vinculaPorEmailEProtegeEmailDeParticipantesParaNaoResponsaveis() throws Exception {
+        mvc.perform(como(post("/api/turmas/{id}/participacoes/alunos/por-email", turma.getId()), professor)
+            .contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"" + externo.getEmail().toUpperCase() + "\"}"))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.papel").value("ALUNO"))
+            .andExpect(jsonPath("$.usuarioNome").value("Externo"))
+            .andExpect(jsonPath("$.usuarioEmail").value(externo.getEmail()));
+        mvc.perform(como(get("/api/turmas/{id}/participacoes", turma.getId()), professor))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].usuarioEmail").exists());
+        mvc.perform(como(get("/api/turmas/{id}/participacoes", turma.getId()), aluno))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].usuarioNome").exists())
+            .andExpect(jsonPath("$[0].usuarioEmail").doesNotExist());
+        mvc.perform(como(get("/api/auth/me"), admin))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.administrador").value(true));
+    }
 }

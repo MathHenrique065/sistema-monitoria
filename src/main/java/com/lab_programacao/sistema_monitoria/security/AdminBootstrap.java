@@ -1,14 +1,15 @@
 package com.lab_programacao.sistema_monitoria.security;
 
+import com.lab_programacao.sistema_monitoria.entity.Usuario;
 import com.lab_programacao.sistema_monitoria.repository.UsuarioRepository;
 import com.lab_programacao.sistema_monitoria.service.UsuarioService;
+import java.util.Locale;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.Locale;
 
 @Component
 @ConditionalOnProperty(name = "app.bootstrap-admin.enabled", havingValue = "true")
@@ -36,7 +37,9 @@ public class AdminBootstrap implements ApplicationRunner {
                 throw new IllegalStateException("Bootstrap recusado: e-mail já pertence a uma conta não administrativa");
             return;
         }
-        var admin = usuarios.cadastrar("Administrador", email, senha);
+        Usuario admin = (email.contains("@") && senha != null && senha.length() >= 12)
+                ? usuarios.cadastrar("Administrador", email, senha)
+                : usuarios.cadastrarAdministradorBootstrap("Administrador", email, senha);
         admin.habilitarAdministrador();
         repository.save(admin);
     }
