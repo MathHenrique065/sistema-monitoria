@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: sistema-monitoria-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/auth/csrf
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: SPRING_DATASOURCE_DRIVER_CLASS_NAME
+        value: org.postgresql.Driver
+      - key: SPRING_JPA_HIBERNATE_DDL_AUTO
+        value: update
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: BOOTSTRAP_ADMIN_ENABLED
+        value: "true"
+      - key: BOOTSTRAP_ADMIN_EMAIL
+        value: admin@ufma.br
+      - key: BOOTSTRAP_ADMIN_SENHA
+        sync: false
